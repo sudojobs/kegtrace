@@ -1,0 +1,10 @@
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.card {
+  border-radius: 0.5rem;
+}
+.navbar-brand span {
+  font-weight: 600;
+}

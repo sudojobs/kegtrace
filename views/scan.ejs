@@ -1,0 +1,167 @@
+<h3>Scan Asset</h3>
+<p class="text-muted">
+  Allow camera permission, point at a KegTrace QR code and select status. Your GPS location will be attached automatically.
+  <br>
+  <strong>Note:</strong> Use Chrome on Android or a modern desktop browser (not inside WhatsApp / Facebook in-app browser).
+</p>
+
+<div class="row">
+  <div class="col-md-6">
+    <!-- Camera preview area -->
+    <div id="reader"
+         style="width:100%; max-width:400px; aspect-ratio:1; border:2px solid #ccc; border-radius:8px; overflow:hidden;">
+    </div>
+  </div>
+  <div class="col-md-6">
+    <form id="status-form" class="border rounded p-3 bg-light" onsubmit="return false;">
+      <div class="mb-2">
+        <label class="form-label">Detected QR ID (or enter manually)</label>
+        <input type="text" id="qrId" class="form-control" placeholder="Scan QR or type 12-digit ID">
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Status</label>
+        <select id="status" class="form-select">
+          <option value="IN_TRANSIT">In transit</option>
+          <option value="DELIVERED">Delivered</option>
+          <option value="EMPTY">Empty</option>
+          <option value="RETURNED">Returned</option>
+        </select>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Note (optional)</label>
+        <textarea id="note" class="form-control" rows="2"></textarea>
+      </div>
+      <button id="submitStatus" class="btn btn-primary" type="button">Submit status</button>
+      <div class="mt-2">
+        <span id="statusMessage" class="text-muted"></span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+  const qrInput = document.getElementById('qrId');
+  const submitBtn = document.getElementById('submitStatus');
+  const statusMessage = document.getElementById('statusMessage');
+
+  let html5QrCode = null;
+  let lastResult = null;
+
+  function log(msg) {
+    console.log(msg);
+    statusMessage.textContent = msg;
+  }
+
+  function onScanSuccess(decodedText, decodedResult) {
+    if (decodedText === lastResult) return;
+    lastResult = decodedText;
+    qrInput.value = decodedText;
+    log('QR detected: ' + decodedText);
+  }
+
+  function onScanError(errorMessage) {
+    // ignore frequent small errors
+  }
+
+  function startCameraScanner() {
+    console.log('mediaDevices:', navigator.mediaDevices);
+    console.log('getUserMedia:', navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+    try {
+      html5QrCode = new Html5Qrcode("reader");
+    } catch (e) {
+      console.error('Html5Qrcode init error', e);
+      log('Html5Qrcode init error: ' + e);
+      return;
+    }
+
+    Html5Qrcode.getCameras().then(cameras => {
+      console.log('Cameras:', cameras);
+      if (!cameras || cameras.length === 0) {
+        log('No camera found on this device.');
+        return;
+      }
+
+      // Prefer back camera on mobile
+      let cameraId = cameras[0].id;
+      const backCam = cameras.find(c => /back|rear/i.test(c.label));
+      if (backCam) {
+        cameraId = backCam.id;
+      }
+
+      html5QrCode.start(
+        cameraId,
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        onScanSuccess,
+        onScanError
+      ).then(() => {
+        log('Camera started. If you do not see video, check camera permissions in the browser.');
+      }).catch(err => {
+        console.error('Camera start error', err);
+        log('Camera start error: ' + err);
+        alert('Camera start error: ' + err);
+      });
+    }).catch(err => {
+      console.error('getCameras error', err);
+      log('Camera error (getCameras): ' + err);
+      alert('Camera error (getCameras): ' + err);
+    });
+  }
+
+  window.addEventListener('load', () => {
+    log('Initializing camera… if asked, tap "Allow" for camera permission.');
+    startCameraScanner();
+  });
+
+  submitBtn.addEventListener('click', () => {
+    const qrId = qrInput.value.trim();
+    if (!qrId) {
+      log('No QR ID detected or entered.');
+      return;
+    }
+    submitBtn.disabled = true;
+    log('Getting location…');
+
+    if (!navigator.geolocation) {
+      log('Geolocation not supported, sending without location…');
+      sendStatus(qrId, null, null);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition((pos) => {
+      sendStatus(qrId, pos.coords.latitude, pos.coords.longitude);
+    }, (err) => {
+      console.error('geo error', err);
+      log('Location error: ' + err.message + ' — sending without location.');
+      sendStatus(qrId, null, null);
+    });
+  });
+
+  function sendStatus(qrId, lat, lng) {
+    const payload = {
+      qrId,
+      status: document.getElementById('status').value,
+      note: document.getElementById('note').value,
+      latitude: lat,
+      longitude: lng
+    };
+    log('Submitting…');
+    fetch('/api/asset/update-status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(r => r.json()).then(data => {
+      if (data.success) {
+        log('Status updated successfully!');
+      } else {
+        log('Error: ' + (data.error || 'Unknown'));
+      }
+      submitBtn.disabled = false;
+    }).catch(err => {
+      console.error(err);
+      log('Network error');
+      submitBtn.disabled = false;
+    });
+  }
+</script>

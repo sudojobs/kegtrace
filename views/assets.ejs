@@ -1,0 +1,31 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Assets</h3>
+  <a href="/assets/new" class="btn btn-primary btn-sm">New asset</a>
+</div>
+
+<table class="table table-striped table-sm align-middle">
+  <thead>
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Company</th>
+    <th>Category</th>
+    <th>Status</th>
+    <th>QR ID</th>
+    <th>Last Updated</th>
+  </tr>
+  </thead>
+  <tbody>
+  <% assets.forEach(a => { %>
+    <tr>
+      <td><a href="/assets/<%= a.id %>"><%= a.id %></a></td>
+      <td><%= a.name %></td>
+      <td><%= a.companyName || a.companyId %></td>
+      <td><%= a.categoryName || '-' %></td>
+      <td><span class="badge bg-info"><%= a.status %></span></td>
+      <td><code><%= a.qrId %></code></td>
+      <td><%= a.lastUpdatedAt || '' %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>

@@ -1,0 +1,27 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>End User Dashboard</h3>
+  <a href="/scan" class="btn btn-primary">Scan Asset</a>
+</div>
+<p class="text-muted">Recently updated assets (for quick reference):</p>
+<table class="table table-striped table-sm align-middle">
+  <thead>
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Status</th>
+    <th>QR ID</th>
+    <th>Last Updated</th>
+  </tr>
+  </thead>
+  <tbody>
+  <% assets.slice(0,20).forEach(a => { %>
+    <tr>
+      <td><a href="/assets/<%= a.id %>"><%= a.id %></a></td>
+      <td><%= a.name %></td>
+      <td><span class="badge bg-info"><%= a.status %></span></td>
+      <td><code><%= a.qrId %></code></td>
+      <td><%= a.lastUpdatedAt || '' %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>

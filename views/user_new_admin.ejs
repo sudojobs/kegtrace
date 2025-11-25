@@ -1,0 +1,25 @@
+<h3>New User in your Company</h3>
+<form method="POST" action="/users/new" class="mt-3">
+  <div class="mb-3">
+    <label class="form-label">Name</label>
+    <input type="text" name="name" class="form-control" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Email</label>
+    <input type="email" name="email" class="form-control" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Password</label>
+    <input type="password" name="password" class="form-control" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Role</label>
+    <select name="role" class="form-select" required>
+      <option value="ADMIN">Admin</option>
+      <option value="TRANSPORTER">Transporter</option>
+      <option value="END_USER">End User</option>
+    </select>
+  </div>
+  <input type="hidden" name="companyId" value="<%= companyId %>">
+  <button class="btn btn-primary" type="submit">Create user</button>
+</form>

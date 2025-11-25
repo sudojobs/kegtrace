@@ -1,0 +1,48 @@
+<div class="row">
+  <div class="col-md-6">
+    <h3>Asset #<%= asset.id %> - <%= asset.name %></h3>
+    <p class="text-muted">
+      Company: <strong><%= asset.companyName %></strong><br>
+      Category: <strong><%= asset.categoryName || '-' %></strong><br>
+      Status: <span class="badge bg-info"><%= asset.status %></span><br>
+      QR ID: <code><%= asset.qrId %></code><br>
+      Last updated: <%= asset.lastUpdatedAt || '' %>
+    </p>
+    <h5>QR Code</h5>
+    <p>Print and stick this QR code on the keg / asset:</p>
+    <img src="<%= qrDataUrl %>" alt="QR" class="border p-2 bg-white">
+  </div>
+  <div class="col-md-6">
+    <h5>Status history</h5>
+    <table class="table table-sm table-striped align-middle">
+      <thead>
+      <tr>
+        <th>Time</th>
+        <th>Status</th>
+        <th>User</th>
+        <th>Location</th>
+        <th>Note</th>
+      </tr>
+      </thead>
+      <tbody>
+      <% history.forEach(h => { %>
+        <tr>
+          <td><%= h.createdAt %></td>
+          <td><span class="badge bg-secondary"><%= h.status %></span></td>
+          <td><%= h.userName %></td>
+          <td>
+            <% if (h.latitude && h.longitude) { %>
+              <a href="https://maps.google.com/?q=<%= h.latitude %>,<%= h.longitude %>" target="_blank">
+                <%= h.latitude.toFixed(4) %>, <%= h.longitude.toFixed(4) %>
+              </a>
+            <% } else { %>
+              -
+            <% } %>
+          </td>
+          <td><%= h.note || '' %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
